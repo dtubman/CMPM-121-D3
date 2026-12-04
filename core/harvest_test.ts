@@ -1,23 +1,6 @@
 import { assertEquals } from "@std/assert";
-import {
-  apply,
-  cellKey,
-  newGame,
-  type Terrain,
-  terrainAt,
-  YIELDS,
-} from "./mod.ts";
-
-function findCell(seed: number, wanted: Terrain, skip = 0) {
-  for (let r = 0; r < 80; r++) {
-    for (let x = -r; x <= r; x++) {
-      for (let y = -r; y <= r; y++) {
-        if (terrainAt(seed, x, y) === wanted && skip-- === 0) return { x, y };
-      }
-    }
-  }
-  throw new Error(`Found no ${wanted} cell`);
-}
+import { apply, cellKey, newGame, YIELDS } from "./mod.ts";
+import { findCell } from "./test_helpers.ts";
 
 Deno.test("gathering from a mine fills the inventory", () => {
   const state = newGame(7);

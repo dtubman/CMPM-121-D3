@@ -29,8 +29,13 @@ export function terrainAt(seed: number, x: number, y: number): Terrain {
   return gridValue(seed + 4, x, y) < 0.02 ? "mine" : "field";
 }
 
-export function isPassable(terrain: Terrain): boolean {
-  return terrain !== "fortification";
+export const OPENED_BY: Partial<Record<Terrain, string>> = {
+  fortification: "fireball scroll",
+};
+
+export function isPassable(terrain: Terrain, inventory: Items): boolean {
+  const opener = OPENED_BY[terrain];
+  return opener === undefined || (inventory[opener] ?? 0) > 0;
 }
 
 // Value noise: random numbers at coarse grid points, blended between them, so

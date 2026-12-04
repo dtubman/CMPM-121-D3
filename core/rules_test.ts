@@ -19,7 +19,7 @@ function besideEasternCell(passable: boolean): GameState {
     // Passable cells are plain fields, so these tests never collect anything.
     const found = passable
       ? here === "field" && east === "field"
-      : isPassable(here) && !isPassable(east);
+      : isPassable(here, {}) && !isPassable(east, {});
     if (found) {
       const state = newGame(SEED);
       state.player = { x, y: 0 };

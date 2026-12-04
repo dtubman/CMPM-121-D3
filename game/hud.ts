@@ -3,6 +3,7 @@ import {
   type GameEvent,
   type GameState,
   type Items,
+  OPENED_BY,
   terrainAt,
 } from "../core/mod.ts";
 
@@ -14,8 +15,12 @@ function describe(event: GameEvent): string {
   switch (event.type) {
     case "moved":
       return `moved to ${event.to.x}, ${event.to.y}`;
-    case "blocked":
-      return `blocked by ${event.terrain} at ${event.toward.x}, ${event.toward.y}`;
+    case "blocked": {
+      const opener = OPENED_BY[event.terrain];
+      return `blocked by ${event.terrain} at ${event.toward.x}, ${event.toward.y}${
+        opener ? ` (needs ${opener})` : ""
+      }`;
+    }
     case "gathered":
       return `Gathered ${
         Object.entries(event.items).map(([name, amount]) => `${amount} ${name}`)

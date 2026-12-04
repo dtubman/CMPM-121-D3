@@ -116,13 +116,12 @@ function move(state: GameState, direction: Direction): GameEvent[] {
   const from = { ...state.player };
   const to = { x: from.x + step.x, y: from.y + step.y };
   const terrain = terrainAt(state.seed, to.x, to.y);
-  if (!isPassable(terrain)) {
+  if (!isPassable(terrain, state.inventory)) {
     return [{ type: "blocked", at: from, toward: to, terrain }];
   }
   state.player.x = to.x;
   state.player.y = to.y;
   const events: GameEvent[] = [{ type: "moved", from, to }];
-  // Walking onto a cell collects what it holds. An empty cell adds no event.
   const gathered = collect(state);
   if (gathered) events.push(gathered);
   return events;

@@ -25,7 +25,6 @@ Deno.test("a failed craft changes nothing and says what is missing", () => {
   }]);
 });
 
-// Content test: it checks the data, not the code.
 Deno.test("every recipe input can be gathered or made", () => {
   const sources = new Set<string>();
   for (const items of Object.values(YIELDS)) {
@@ -40,4 +39,19 @@ Deno.test("every recipe input can be gathered or made", () => {
     }
   }
   assertEquals(unsourced, []);
+});
+
+Deno.test("a crafted event keeps its inventory after a later craft", () => {
+  const state = newGame(7);
+  state.inventory = { gold: 100 };
+  const cost = RECIPES["coin purse"].inputs.gold;
+
+  const [first] = apply(state, { type: "craft", recipe: "coin purse" });
+  apply(state, { type: "craft", recipe: "coin purse" });
+
+  assertEquals(first, {
+    type: "crafted",
+    recipe: "coin purse",
+    inventory: { gold: 100 - cost, "coin purse": 1 },
+  });
 });
