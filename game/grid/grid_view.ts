@@ -2,7 +2,7 @@
 // Input, the HUD, sound, and the order of events all live outside it.
 import Phaser from "phaser";
 import type { Cell, GameEvent, GameState, Terrain } from "../../core/mod.ts";
-import { terrainAt } from "../../core/mod.ts";
+import { cellKey, terrainAt } from "../../core/mod.ts";
 
 export const CELL_SIZE = 32;
 const VIEW_WIDTH = 800;
@@ -11,12 +11,14 @@ const WALK_MS = 120;
 const BUMP_MS = 60;
 const MARKER_COLOR = 0xf5e6a8;
 const BUMP_COLOR = 0xe0533d;
+const DEPLETED_COLOR = 0x6b5a2e;
 
 const TERRAIN_COLORS: Record<Terrain, number> = {
-  grass: 0x5d9e4a,
-  forest: 0x2f6b3a,
-  water: 0x2d5f9e,
-  rock: 0x6e6a66,
+  field: 0x5d9e4a,
+  lake: 0x3b6ea5,
+  mountaintop: 0x8a8a92,
+  mine: 0xd4a017,
+  fortification: 0x4a3f3f,
 };
 
 // Enough cells to cover the view, plus a margin so that the camera can lag behind
@@ -36,6 +38,7 @@ function cellCenter({ x, y }: Cell): Cell {
 export class GridView extends Phaser.Scene {
   private readonly seed: number;
   private readonly start: Cell;
+  private readonly gathered: Set<string>;
   private ground!: Phaser.GameObjects.Graphics;
   private marker!: Phaser.GameObjects.Arc;
 
@@ -43,6 +46,7 @@ export class GridView extends Phaser.Scene {
     super("grid");
     this.seed = state.seed;
     this.start = { ...state.player };
+    this.gathered = new Set(Object.keys(state.gathered));
   }
 
   create() {
@@ -82,8 +86,13 @@ export class GridView extends Phaser.Scene {
         return this.walk(event.to);
       case "blocked":
         return this.bump(event.at, event.toward);
+      case "gathered":
+        this.gathered.add(cellKey(event.at));
+        this.drawCellsAround(event.at);
+        return Promise.resolve();
+      case "nothing":
+        return Promise.resolve();
       default:
-        // A new event type fails to type-check here until it has a presentation.
         event satisfies never;
         return Promise.resolve();
     }
@@ -126,7 +135,10 @@ export class GridView extends Phaser.Scene {
     this.ground.clear();
     for (let y = centerY - CELLS_DOWN; y <= centerY + CELLS_DOWN; y++) {
       for (let x = centerX - CELLS_ACROSS; x <= centerX + CELLS_ACROSS; x++) {
-        this.ground.fillStyle(TERRAIN_COLORS[terrainAt(this.seed, x, y)]);
+        const emptied = this.gathered.has(cellKey({ x, y }));
+        this.ground.fillStyle(
+          emptied ? DEPLETED_COLOR : TERRAIN_COLORS[terrainAt(this.seed, x, y)],
+        );
         this.ground.fillRect(
           x * CELL_SIZE,
           y * CELL_SIZE,

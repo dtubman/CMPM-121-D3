@@ -1,5 +1,11 @@
 import { assertEquals } from "@std/assert";
-import { apply, type GameState, isPassable, terrainAt } from "./mod.ts";
+import {
+  apply,
+  type GameState,
+  isPassable,
+  newGame,
+  terrainAt,
+} from "./mod.ts";
 
 // Each test has a Given-When-Then shape: https://martinfowler.com/bliki/GivenWhenThen.html
 const SEED = 121;
@@ -8,9 +14,17 @@ const SEED = 121;
 // Searching keeps these tests honest if the terrain formula changes.
 function besideEasternCell(passable: boolean): GameState {
   for (let x = 2; x < 10_000; x++) {
-    const here = isPassable(terrainAt(SEED, x, 0));
-    const east = isPassable(terrainAt(SEED, x + 1, 0));
-    if (here && east === passable) return { seed: SEED, player: { x, y: 0 } };
+    const here = terrainAt(SEED, x, 0);
+    const east = terrainAt(SEED, x + 1, 0);
+    // Passable cells are plain fields, so these tests never collect anything.
+    const found = passable
+      ? here === "field" && east === "field"
+      : isPassable(here) && !isPassable(east);
+    if (found) {
+      const state = newGame(SEED);
+      state.player = { x, y: 0 };
+      return state;
+    }
   }
   throw new Error("Found no suitable cell on this row.");
 }
