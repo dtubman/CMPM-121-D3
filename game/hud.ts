@@ -34,6 +34,8 @@ function describe(event: GameEvent): string {
           `${amount} more ${name}`
         ).join(", ")
       }`;
+    case "ended":
+      return "The dragon can finally sleep. You win!";
     case "nothing":
       return "Nothing to gather here";
   }
@@ -61,6 +63,7 @@ export class Hud {
       this.showInventory(event.inventory);
     }
     if (event.type === "crafted") this.showInventory(event.inventory);
+    if (event.type === "ended") element("ending").hidden = false;
   }
 
   private showPosition(x: number, y: number) {

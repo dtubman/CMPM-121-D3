@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { canReach } from "./can_reach.ts";
-import { OPENED_BY, type Recipe, RECIPES } from "./mod.ts";
+import { CAPSTONE, OPENED_BY, type Recipe, RECIPES } from "./mod.ts";
 
 Deno.test("your real table can make everything, including royal gold", () => {
   const { reached, unmade } = canReach(RECIPES);
@@ -37,4 +37,8 @@ Deno.test("no recipe spends an opener", () => {
     }
   }
   assertEquals(spent, []);
+});
+
+Deno.test("the capstone can be reached", () => {
+  assertEquals(canReach(RECIPES).reached.has(RECIPES[CAPSTONE].output), true);
 });

@@ -1,6 +1,6 @@
 import type { GameEvent } from "../core/mod.ts";
 
-type SoundName = "step" | "bump" | "chime" | "coin";
+type SoundName = "step" | "bump" | "chime" | "coin" | "win";
 
 // Which sound each event plays. A new event fails to type-check until it has an entry.
 const SOUND_FOR: Record<GameEvent["type"], SoundName | null> = {
@@ -10,6 +10,7 @@ const SOUND_FOR: Record<GameEvent["type"], SoundName | null> = {
   nothing: "bump",
   crafted: "chime",
   cannotCraft: "bump",
+  ended: "win",
 };
 
 type Note = {
@@ -30,6 +31,12 @@ const NOTES: Record<SoundName, Note[]> = {
     { frequency: 880, seconds: 0.06, wave: "square" },
     { frequency: 1320, seconds: 0.14, wave: "square", at: 0.05 },
   ],
+  win: [
+    { frequency: 523, seconds: 0.9, wave: "triangle" },
+    { frequency: 659, seconds: 0.9, wave: "triangle", at: 0.12 },
+    { frequency: 784, seconds: 1.2, wave: "triangle", at: 0.24 },
+    { frequency: 1047, seconds: 1.4, wave: "square", at: 0.36 },
+  ],
 };
 
 const VOLUME = 0.12;
@@ -49,7 +56,6 @@ export class Sounds {
     addEventListener("pointerdown", start, { once: true });
     button.addEventListener("click", (event) => {
       this.setMuted(!this.muted);
-      // After a mouse click, give keys back to the game. Keyboard users keep focus.
       if (event.detail > 0) button.blur();
     });
   }
@@ -64,7 +70,6 @@ export class Sounds {
     this.button.textContent = muted ? "Sound: off" : "Sound: on";
     this.button.setAttribute("aria-pressed", String(muted));
     this.startContext();
-    // Unmuting confirms itself.
     this.play("chime");
   }
 
@@ -73,7 +78,6 @@ export class Sounds {
       this.context ??= new AudioContext();
       this.context.resume();
     } catch {
-      // No audio on this browser or device. The game plays on, silently.
       this.context = null;
     }
   }

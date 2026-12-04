@@ -10,21 +10,18 @@ import {
   YIELDS,
 } from "./terrain.ts";
 
-import { type Recipe, type RecipeName, RECIPES } from "./recipes.ts";
+import { CAPSTONE, type Recipe, type RecipeName, RECIPES } from "./recipes.ts";
 
 export type Cell = { x: number; y: number };
 
 export type Direction = "north" | "south" | "east" | "west";
 
-// Plain data that survives JSON. Terrain is absent because the seed can recompute
-// it: besides the seed, only what the player has caused belongs here.
 export type GameState = {
   seed: number;
   player: Cell;
   inventory: Items;
-  // Only cells the player has emptied, keyed "x,y". A plain object survives
-  // JSON; a Map would not.
   gathered: Record<string, true>;
+  won: boolean;
 };
 
 // Command: https://gameprogrammingpatterns.com/command.html
@@ -39,7 +36,8 @@ export type GameEvent =
   | { type: "gathered"; at: Cell; items: Items; inventory: Items }
   | { type: "nothing"; at: Cell; terrain: Terrain }
   | { type: "crafted"; recipe: RecipeName; inventory: Items }
-  | { type: "cannotCraft"; recipe: RecipeName; missing: Items };
+  | { type: "cannotCraft"; recipe: RecipeName; missing: Items }
+  | { type: "ended" };
 
 const STEPS: Record<Direction, Cell> = {
   north: { x: 0, y: -1 },
@@ -50,11 +48,18 @@ const STEPS: Record<Direction, Cell> = {
 
 // Singleton, avoided on purpose: tests make as many games as they need. https://gameprogrammingpatterns.com/singleton.html
 export function newGame(seed: number): GameState {
-  return { seed, player: { x: 0, y: 0 }, inventory: {}, gathered: {} };
+  return {
+    seed,
+    player: { x: 0, y: 0 },
+    inventory: {},
+    gathered: {},
+    won: false,
+  };
 }
 
 // The single way in. It updates the state it is given and returns the events.
 export function apply(state: GameState, command: Command): GameEvent[] {
+  if (state.won) return [];
   switch (command.type) {
     case "move":
       return move(state, command.direction);
@@ -87,7 +92,14 @@ function craft(state: GameState, name: RecipeName): GameEvent[] {
     else delete state.inventory[item];
   }
   state.inventory[recipe.output] = (state.inventory[recipe.output] ?? 0) + 1;
-  return [{ type: "crafted", recipe: name, inventory: { ...state.inventory } }];
+  const events: GameEvent[] = [
+    { type: "crafted", recipe: name, inventory: { ...state.inventory } },
+  ];
+  if (name === CAPSTONE) {
+    state.won = true;
+    events.push({ type: "ended" });
+  }
+  return events;
 }
 
 export function cellKey(cell: Cell): string {

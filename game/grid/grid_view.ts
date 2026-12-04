@@ -96,6 +96,8 @@ export class GridView extends Phaser.Scene {
       case "crafted":
       case "cannotCraft":
         return Promise.resolve();
+      case "ended":
+        return Promise.resolve();
       default:
         event satisfies never;
         return Promise.resolve();
