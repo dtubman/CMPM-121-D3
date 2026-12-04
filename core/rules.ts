@@ -10,6 +10,8 @@ import {
   YIELDS,
 } from "./terrain.ts";
 
+import { type Recipe, type RecipeName, RECIPES } from "./recipes.ts";
+
 export type Cell = { x: number; y: number };
 
 export type Direction = "north" | "south" | "east" | "west";
@@ -28,14 +30,16 @@ export type GameState = {
 // Command: https://gameprogrammingpatterns.com/command.html
 export type Command =
   | { type: "move"; direction: Direction }
-  | { type: "gather" };
+  | { type: "gather" }
+  | { type: "craft"; recipe: RecipeName };
 
-// Domain Event: https://martinfowler.com/eaaDev/DomainEvent.html
 export type GameEvent =
   | { type: "moved"; from: Cell; to: Cell }
   | { type: "blocked"; at: Cell; toward: Cell; terrain: Terrain }
   | { type: "gathered"; at: Cell; items: Items; inventory: Items }
-  | { type: "nothing"; at: Cell; terrain: Terrain };
+  | { type: "nothing"; at: Cell; terrain: Terrain }
+  | { type: "crafted"; recipe: RecipeName; inventory: Items }
+  | { type: "cannotCraft"; recipe: RecipeName; missing: Items };
 
 const STEPS: Record<Direction, Cell> = {
   north: { x: 0, y: -1 },
@@ -56,7 +60,34 @@ export function apply(state: GameState, command: Command): GameEvent[] {
       return move(state, command.direction);
     case "gather":
       return gather(state);
+    case "craft":
+      return craft(state, command.recipe);
   }
+}
+
+export function missingFor(state: GameState, name: RecipeName): Items {
+  const recipe: Recipe = RECIPES[name];
+  const missing: Items = {};
+  for (const [item, need] of Object.entries(recipe.inputs)) {
+    const short = need - (state.inventory[item] ?? 0);
+    if (short > 0) missing[item] = short;
+  }
+  return missing;
+}
+
+function craft(state: GameState, name: RecipeName): GameEvent[] {
+  const missing = missingFor(state, name);
+  if (Object.keys(missing).length > 0) {
+    return [{ type: "cannotCraft", recipe: name, missing }];
+  }
+  const recipe: Recipe = RECIPES[name];
+  for (const [item, amount] of Object.entries(recipe.inputs)) {
+    const left = (state.inventory[item] ?? 0) - amount;
+    if (left > 0) state.inventory[item] = left;
+    else delete state.inventory[item];
+  }
+  state.inventory[recipe.output] = (state.inventory[recipe.output] ?? 0) + 1;
+  return [{ type: "crafted", recipe: name, inventory: { ...state.inventory } }];
 }
 
 export function cellKey(cell: Cell): string {

@@ -14,7 +14,7 @@ export const YIELDS: Record<Terrain, Items> = {
   field: {},
   lake: {},
   mountaintop: {},
-  mine: { gold: 3 },
+  mine: { gold: 1 },
   fortification: { "royal gold": 1 },
 };
 

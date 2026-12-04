@@ -8,6 +8,8 @@ const SOUND_FOR: Record<GameEvent["type"], SoundName | null> = {
   blocked: "bump",
   gathered: "coin",
   nothing: "bump",
+  crafted: "chime",
+  cannotCraft: "bump",
 };
 
 type Note = {

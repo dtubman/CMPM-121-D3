@@ -21,6 +21,14 @@ function describe(event: GameEvent): string {
         Object.entries(event.items).map(([name, amount]) => `${amount} ${name}`)
           .join(", ")
       }`;
+    case "crafted":
+      return `Made ${event.recipe}`;
+    case "cannotCraft":
+      return `Can't make ${event.recipe}: need ${
+        Object.entries(event.missing).map(([name, amount]) =>
+          `${amount} more ${name}`
+        ).join(", ")
+      }`;
     case "nothing":
       return "Nothing to gather here";
   }
@@ -47,6 +55,7 @@ export class Hud {
       this.showPosition(event.at.x, event.at.y);
       this.showInventory(event.inventory);
     }
+    if (event.type === "crafted") this.showInventory(event.inventory);
   }
 
   private showPosition(x: number, y: number) {
