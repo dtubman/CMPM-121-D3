@@ -34,7 +34,7 @@ export type Command =
 export type GameEvent =
   | { type: "moved"; from: Cell; to: Cell }
   | { type: "blocked"; at: Cell; toward: Cell; terrain: Terrain }
-  | { type: "gathered"; at: Cell; items: Items }
+  | { type: "gathered"; at: Cell; items: Items; inventory: Items }
   | { type: "nothing"; at: Cell; terrain: Terrain };
 
 const STEPS: Record<Direction, Cell> = {
@@ -76,7 +76,12 @@ export function cellNow(
 
 function move(state: GameState, direction: Direction): GameEvent[] {
   const step = STEPS[direction];
-  // (your existing comments stay here)
+
+  // Events are retained and played back later, while state keeps changing. So an
+  // event gets cells of its own, never an object that state still holds.
+  // Aliasing Bug: https://martinfowler.com/bliki/AliasingBug.html
+  // Cells in events act as a Value Object: https://martinfowler.com/bliki/ValueObject.html
+
   const from = { ...state.player };
   const to = { x: from.x + step.x, y: from.y + step.y };
   const terrain = terrainAt(state.seed, to.x, to.y);
@@ -100,7 +105,12 @@ function collect(state: GameState): GameEvent | null {
     state.inventory[name] = (state.inventory[name] ?? 0) + amount;
   }
   state.gathered[cellKey(at)] = true;
-  return { type: "gathered", at, items: { ...items } };
+  return {
+    type: "gathered",
+    at,
+    items: { ...items },
+    inventory: { ...state.inventory },
+  };
 }
 
 function gather(state: GameState): GameEvent[] {

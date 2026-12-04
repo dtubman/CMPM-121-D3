@@ -12,6 +12,7 @@ const BUMP_MS = 60;
 const MARKER_COLOR = 0xf5e6a8;
 const BUMP_COLOR = 0xe0533d;
 const DEPLETED_COLOR = 0x6b5a2e;
+const POP_MS = 100;
 
 const TERRAIN_COLORS: Record<Terrain, number> = {
   field: 0x5d9e4a,
@@ -89,7 +90,7 @@ export class GridView extends Phaser.Scene {
       case "gathered":
         this.gathered.add(cellKey(event.at));
         this.drawCellsAround(event.at);
-        return Promise.resolve();
+        return this.pop();
       case "nothing":
         return Promise.resolve();
       default:
@@ -125,6 +126,18 @@ export class GridView extends Phaser.Scene {
           this.marker.setFillStyle(MARKER_COLOR);
           done();
         },
+      });
+    });
+  }
+
+  private pop(): Promise<void> {
+    return new Promise((done) => {
+      this.tweens.add({
+        targets: this.marker,
+        scale: 1.6,
+        duration: POP_MS,
+        yoyo: true,
+        onComplete: () => done(),
       });
     });
   }

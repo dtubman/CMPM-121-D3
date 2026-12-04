@@ -8,11 +8,11 @@ import {
   YIELDS,
 } from "./mod.ts";
 
-function findCell(seed: number, wanted: Terrain) {
+function findCell(seed: number, wanted: Terrain, skip = 0) {
   for (let r = 0; r < 80; r++) {
     for (let x = -r; x <= r; x++) {
       for (let y = -r; y <= r; y++) {
-        if (terrainAt(seed, x, y) === wanted) return { x, y };
+        if (terrainAt(seed, x, y) === wanted && skip-- === 0) return { x, y };
       }
     }
   }
@@ -53,7 +53,7 @@ Deno.test("saved state holds only the cells that changed", () => {
   assertEquals(JSON.parse(JSON.stringify(state)), state);
 });
 
-Deno.test("a gathered event keeps its items while state moves on", () => {
+Deno.test("a gathered event keeps its own copy of the inventory", () => {
   const state = newGame(7);
   state.player = findCell(7, "mine");
   const [event] = apply(state, { type: "gather" });
@@ -62,6 +62,7 @@ Deno.test("a gathered event keeps its items while state moves on", () => {
     type: "gathered",
     at: state.player,
     items: { gold: YIELDS.mine.gold },
+    inventory: { gold: YIELDS.mine.gold },
   });
 });
 
@@ -84,4 +85,21 @@ Deno.test("walking back over an emptied mine gives nothing", () => {
   const events = apply(state, { type: "move", direction: "east" });
   assertEquals(events.map((e) => e.type), ["moved"]);
   assertEquals(state.inventory.gold, goldBefore);
+});
+
+Deno.test("a gathered event keeps its inventory after a later gather", () => {
+  const state = newGame(7);
+  state.player = findCell(7, "mine");
+  const firstCell = { ...state.player };
+  const [first] = apply(state, { type: "gather" });
+
+  state.player = findCell(7, "mine", 1);
+  apply(state, { type: "gather" });
+
+  assertEquals(first, {
+    type: "gathered",
+    at: firstCell,
+    items: { gold: YIELDS.mine.gold },
+    inventory: { gold: YIELDS.mine.gold },
+  });
 });

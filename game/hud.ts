@@ -2,6 +2,7 @@ import {
   cellKey,
   type GameEvent,
   type GameState,
+  type Items,
   terrainAt,
 } from "../core/mod.ts";
 
@@ -35,6 +36,7 @@ export class Hud {
     this.seed = state.seed;
     this.gathered = new Set(Object.keys(state.gathered));
     this.showPosition(state.player.x, state.player.y);
+    this.showInventory(state.inventory);
   }
 
   show(event: GameEvent) {
@@ -43,6 +45,7 @@ export class Hud {
     if (event.type === "gathered") {
       this.gathered.add(cellKey(event.at));
       this.showPosition(event.at.x, event.at.y);
+      this.showInventory(event.inventory);
     }
   }
 
@@ -52,5 +55,15 @@ export class Hud {
     element("terrain").textContent = `${terrainAt(this.seed, x, y)}${
       emptied ? " (emptied)" : ""
     }`;
+  }
+
+  private showInventory(inventory: Items) {
+    element("inventory").replaceChildren(
+      ...Object.entries(inventory).map(([name, amount]) => {
+        const item = document.createElement("li");
+        item.textContent = `${name}: ${amount}`;
+        return item;
+      }),
+    );
   }
 }
