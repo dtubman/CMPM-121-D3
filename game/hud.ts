@@ -34,6 +34,10 @@ function describe(event: GameEvent): string {
           `${amount} more ${name}`
         ).join(", ")
       }`;
+    case "full":
+      return `Your ${event.item} is full (limit ${event.cap})`;
+    case "alreadyOwned":
+      return `You already have the ${event.recipe}`;
     case "ended":
       return "The dragon can finally sleep. You win!";
     case "nothing":

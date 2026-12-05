@@ -2,6 +2,7 @@ import {
   type Command,
   type GameState,
   missingFor,
+  ownsUpgrade,
   type RecipeName,
   RECIPES,
 } from "../core/mod.ts";
@@ -34,7 +35,9 @@ export class RecipeBook {
   update() {
     this.names.forEach((name, i) => {
       const missing = Object.entries(missingFor(this.state, name));
-      this.buttons[i].textContent = missing.length === 0
+      this.buttons[i].textContent = ownsUpgrade(this.state, name)
+        ? `${name} (owned)`
+        : missing.length === 0
         ? `Make ${name}`
         : `${name} (need ${
           missing.map(([item, amount]) => `${amount} more ${item}`).join(", ")

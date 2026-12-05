@@ -10,7 +10,14 @@ import {
   YIELDS,
 } from "./terrain.ts";
 
-import { CAPSTONE, type Recipe, type RecipeName, RECIPES } from "./recipes.ts";
+import {
+  CAPSTONE,
+  goldCap,
+  isPermanent,
+  type Recipe,
+  type RecipeName,
+  RECIPES,
+} from "./recipes.ts";
 
 export type Cell = { x: number; y: number };
 
@@ -37,7 +44,9 @@ export type GameEvent =
   | { type: "nothing"; at: Cell; terrain: Terrain }
   | { type: "crafted"; recipe: RecipeName; inventory: Items }
   | { type: "cannotCraft"; recipe: RecipeName; missing: Items }
-  | { type: "ended" };
+  | { type: "ended" }
+  | { type: "full"; at: Cell; item: string; cap: number }
+  | { type: "alreadyOwned"; recipe: RecipeName };
 
 const STEPS: Record<Direction, Cell> = {
   north: { x: 0, y: -1 },
@@ -81,12 +90,14 @@ export function missingFor(state: GameState, name: RecipeName): Items {
 }
 
 function craft(state: GameState, name: RecipeName): GameEvent[] {
+  if (ownsUpgrade(state, name)) return [{ type: "alreadyOwned", recipe: name }];
   const missing = missingFor(state, name);
   if (Object.keys(missing).length > 0) {
     return [{ type: "cannotCraft", recipe: name, missing }];
   }
   const recipe: Recipe = RECIPES[name];
   for (const [item, amount] of Object.entries(recipe.inputs)) {
+    if (isPermanent(item)) continue; // an upgrade is required, not spent
     const left = (state.inventory[item] ?? 0) - amount;
     if (left > 0) state.inventory[item] = left;
     else delete state.inventory[item];
@@ -100,6 +111,12 @@ function craft(state: GameState, name: RecipeName): GameEvent[] {
     events.push({ type: "ended" });
   }
   return events;
+}
+
+export function ownsUpgrade(state: GameState, name: RecipeName): boolean {
+  const recipe: Recipe = RECIPES[name];
+  return recipe.permanent === true &&
+    (state.inventory[recipe.output] ?? 0) > 0;
 }
 
 export function cellKey(cell: Cell): string {
@@ -143,6 +160,13 @@ function collect(state: GameState): GameEvent | null {
   const at = { ...state.player };
   const { items } = cellNow(state, at);
   if (Object.keys(items).length === 0) return null;
+
+  const gold = items.gold ?? 0;
+  const cap = goldCap(state.inventory);
+  if (gold > 0 && (state.inventory.gold ?? 0) + gold > cap) {
+    return { type: "full", at, item: "gold", cap };
+  }
+
   for (const [name, amount] of Object.entries(items)) {
     state.inventory[name] = (state.inventory[name] ?? 0) + amount;
   }

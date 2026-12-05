@@ -1,6 +1,13 @@
 import { assertEquals } from "@std/assert";
 import { canReach } from "./can_reach.ts";
-import { CAPSTONE, OPENED_BY, type Recipe, RECIPES } from "./mod.ts";
+import {
+  BASE_GOLD_CAP,
+  CAPSTONE,
+  GOLD_CAP_WITH,
+  OPENED_BY,
+  type Recipe,
+  RECIPES,
+} from "./mod.ts";
 
 Deno.test("your real table can make everything, including royal gold", () => {
   const { reached, unmade } = canReach(RECIPES);
@@ -41,4 +48,24 @@ Deno.test("no recipe spends an opener", () => {
 
 Deno.test("the capstone can be reached", () => {
   assertEquals(canReach(RECIPES).reached.has(RECIPES[CAPSTONE].output), true);
+});
+
+Deno.test("every recipe's gold cost fits under some gold limit", () => {
+  const biggest = Math.max(BASE_GOLD_CAP, ...Object.values(GOLD_CAP_WITH));
+  const tooBig = (Object.entries(RECIPES) as [string, Recipe][])
+    .filter(([, recipe]) => (recipe.inputs.gold ?? 0) > biggest)
+    .map(([name]) => name);
+  assertEquals(tooBig, []);
+});
+
+Deno.test("every opener is a permanent upgrade", () => {
+  const permanent = new Set(
+    (Object.values(RECIPES) as Recipe[])
+      .filter((recipe) => recipe.permanent)
+      .map((recipe) => recipe.output),
+  );
+  const loose = Object.values(OPENED_BY).filter((item) =>
+    item && !permanent.has(item)
+  );
+  assertEquals(loose, []);
 });

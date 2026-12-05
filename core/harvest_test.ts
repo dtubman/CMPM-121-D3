@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { apply, cellKey, newGame, YIELDS } from "./mod.ts";
+import { apply, BASE_GOLD_CAP, cellKey, newGame, YIELDS } from "./mod.ts";
 import { findCell } from "./test_helpers.ts";
 
 Deno.test("gathering from a mine fills the inventory", () => {
@@ -85,4 +85,38 @@ Deno.test("a gathered event keeps its inventory after a later gather", () => {
     items: { gold: YIELDS.mine.gold },
     inventory: { gold: YIELDS.mine.gold },
   });
+});
+
+Deno.test("a full pouch leaves the mine untouched", () => {
+  const state = newGame(7);
+  state.player = findCell(7, "mine");
+  state.inventory = { gold: BASE_GOLD_CAP };
+  const before = JSON.parse(JSON.stringify(state));
+
+  const events = apply(state, { type: "gather" });
+
+  assertEquals(events[0].type, "full");
+  assertEquals(state, before);
+});
+
+Deno.test("the purse raises the limit", () => {
+  const state = newGame(7);
+  state.player = findCell(7, "mine");
+  state.inventory = { gold: BASE_GOLD_CAP, "coin purse": 1 };
+
+  assertEquals(apply(state, { type: "gather" })[0].type, "gathered");
+  assertEquals(state.inventory.gold, BASE_GOLD_CAP + YIELDS.mine.gold);
+});
+
+Deno.test("a mine left behind while full can be gathered later", () => {
+  const state = newGame(7);
+  const mine = findCell(7, "mine");
+  state.player = { x: mine.x - 1, y: mine.y };
+  state.inventory = { gold: BASE_GOLD_CAP };
+
+  const events = apply(state, { type: "move", direction: "east" });
+  assertEquals(events.map((e) => e.type), ["moved", "full"]);
+
+  state.inventory = {};
+  assertEquals(apply(state, { type: "gather" })[0].type, "gathered");
 });

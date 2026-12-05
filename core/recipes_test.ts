@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { apply, newGame, RECIPES, YIELDS } from "./mod.ts";
+import { apply, CAPSTONE, newGame, RECIPES, YIELDS } from "./mod.ts";
 
 Deno.test("crafting spends the inputs and adds the output", () => {
   const state = newGame(7);
@@ -54,4 +54,23 @@ Deno.test("a crafted event keeps its inventory after a later craft", () => {
     recipe: "coin purse",
     inventory: { gold: 100 - cost, "coin purse": 1 },
   });
+});
+
+Deno.test("an upgrade can only be made once", () => {
+  const state = newGame(7);
+  state.inventory = { gold: 100 };
+  apply(state, { type: "craft", recipe: "coin purse" });
+  const before = JSON.parse(JSON.stringify(state));
+
+  const events = apply(state, { type: "craft", recipe: "coin purse" });
+
+  assertEquals(events, [{ type: "alreadyOwned", recipe: "coin purse" }]);
+  assertEquals(state, before);
+});
+
+Deno.test("an upgrade used as an input is not spent", () => {
+  const state = newGame(7);
+  state.inventory = { ...RECIPES[CAPSTONE].inputs };
+  apply(state, { type: "craft", recipe: CAPSTONE });
+  assertEquals(state.inventory["coin purse"], 1);
 });

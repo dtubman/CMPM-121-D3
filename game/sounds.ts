@@ -10,6 +10,8 @@ const SOUND_FOR: Record<GameEvent["type"], SoundName | null> = {
   nothing: "bump",
   crafted: "chime",
   cannotCraft: "bump",
+  full: "bump",
+  alreadyOwned: "bump",
   ended: "win",
 };
 
