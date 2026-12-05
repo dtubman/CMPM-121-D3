@@ -1,4 +1,5 @@
 import {
+  CAPSTONE,
   type Command,
   type GameState,
   missingFor,
@@ -37,6 +38,8 @@ export class RecipeBook {
       const missing = Object.entries(missingFor(this.state, name));
       this.buttons[i].textContent = ownsUpgrade(this.state, name)
         ? `${name} (owned)`
+        : name === CAPSTONE && this.state.won
+        ? `${name} (made)`
         : missing.length === 0
         ? `Make ${name}`
         : `${name} (need ${
