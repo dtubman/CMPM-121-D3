@@ -14,34 +14,66 @@ function element(id: string): HTMLElement {
 function describe(event: GameEvent): string {
   switch (event.type) {
     case "moved":
-      return `moved to ${event.to.x}, ${event.to.y}`;
+      return `Moved to ${event.to.x}, ${event.to.y}.`;
+
     case "blocked": {
       const opener = OPENED_BY[event.terrain];
-      return `blocked by ${event.terrain} at ${event.toward.x}, ${event.toward.y}${
-        opener ? ` (needs ${opener})` : ""
+      return `Cannot enter ${event.terrain} at ${event.toward.x}, ${event.toward.y}${
+        opener ? `. Requires ${opener}.` : "."
       }`;
     }
+
     case "gathered":
-      return `Gathered ${
+      return `Successfully gathered ${
         Object.entries(event.items).map(([name, amount]) => `${amount} ${name}`)
           .join(", ")
-      }`;
+      }.`;
+
     case "crafted":
-      return `Made ${event.recipe}`;
+      return `Successfully crafted ${event.recipe}.`;
+
     case "cannotCraft":
-      return `Can't make ${event.recipe}: need ${
+      return `Cannot craft ${event.recipe}: need ${
         Object.entries(event.missing).map(([name, amount]) =>
           `${amount} more ${name}`
         ).join(", ")
-      }`;
+      }.`;
+
     case "full":
-      return `Your ${event.item} is full (limit ${event.cap})`;
+      return `Your ${event.item} inventory is full (limit ${event.cap}).`;
+
     case "alreadyOwned":
-      return `You already have the ${event.recipe}`;
+      return `You already own the ${event.recipe}.`;
+
     case "ended":
-      return "The dragon can finally sleep. You win!";
+      return "Victory! The dragon can finally sleep.";
+
     case "nothing":
-      return "Nothing to gather here";
+      return "There are no resources left to gather here.";
+  }
+}
+
+// Classify events for visual feedback without changing game rules.
+function eventCategory(event: GameEvent): string {
+  switch (event.type) {
+    case "gathered":
+    case "crafted":
+      return "success";
+
+    case "blocked":
+    case "cannotCraft":
+      return "error";
+
+    case "full":
+    case "alreadyOwned":
+    case "nothing":
+      return "warning";
+
+    case "ended":
+      return "victory";
+
+    case "moved":
+      return "neutral";
   }
 }
 
@@ -59,14 +91,21 @@ export class Hud {
   }
 
   show(event: GameEvent) {
-    element("live").textContent = describe(event);
+    // Update the activity message and its visual category.
+    const live = element("live");
+    live.textContent = describe(event);
+    live.dataset.status = eventCategory(event);
+
     if (event.type === "moved") this.showPosition(event.to.x, event.to.y);
+
     if (event.type === "gathered") {
       this.gathered.add(cellKey(event.at));
       this.showPosition(event.at.x, event.at.y);
       this.showInventory(event.inventory);
     }
+
     if (event.type === "crafted") this.showInventory(event.inventory);
+
     if (event.type === "ended") element("ending").hidden = false;
   }
 
