@@ -1,61 +1,199 @@
 /* The page around the grid. Everything here is yours to restyle. */
+
+:root {
+  color-scheme: dark;
+  --background: #111318;
+  --panel: #1c2027;
+  --gold: #e8bd58;
+  --gold-light: #ffe39a;
+  --text: #e8e4da;
+  --muted: #a5a5a5;
+  --border: #363a42;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  background: #14161a;
-  color: #e8e4da;
+  background: var(--background);
+  color: var(--text);
   font: 14px system-ui, sans-serif;
 }
 
 #app {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 16px;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px;
 }
 
 #grid canvas {
   display: block;
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
+/* Main HUD panel. */
 #hud {
-  flex: 1 1 200px;
-  max-width: 320px;
+  flex: 1 1 280px;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+/* Game title. */
+.game-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.game-header h1 {
+  margin: 0;
+  color: var(--gold);
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Individual HUD sections. */
+.hud-section {
+  padding: 12px;
+  background: #15181e;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.hud-section h2 {
+  margin: 0 0 10px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+#goal {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* Crafting recipes. */
+#recipes {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
+#recipes button {
+  width: 100%;
+  padding: 10px 12px;
+  background: #29251c;
+  color: var(--gold-light);
+  border: 1px solid #6e582c;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+
+#recipes button:hover:not(:disabled) {
+  background: #40351e;
+  border-color: var(--gold);
+}
+
+#recipes button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Inventory display. */
+#inventory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#inventory li {
+  padding: 8px 10px;
+  background: #242830;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  color: var(--text);
+}
+
+/* Player position and terrain. */
 #hud dl {
   margin: 0;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 12px;
+  gap: 8px 16px;
 }
 
 #hud dt {
-  color: #8d8a82;
+  color: var(--muted);
 }
 
 #hud dd {
   margin: 0;
+  color: var(--text);
+  font-weight: 600;
 }
 
+/* Recent game activity. */
 #live {
   min-height: 1.4em;
   margin: 0;
   font-family: monospace;
-  color: #b7b3a8;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gold-light);
 }
 
+#live:empty::before {
+  content: "Your adventure begins...";
+  color: var(--muted);
+}
+
+/* Sound toggle. */
 #mute {
   align-self: start;
-  padding: 4px 10px;
+  padding: 8px 14px;
   color: inherit;
   background: #262a31;
   border: 1px solid #3a3f48;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+}
+
+#mute:hover {
+  background: #363b44;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 /* Slight tilt and vignette: pure presentation, Phaser untouched. */
@@ -74,7 +212,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-radius: 4px;
+  border-radius: 8px;
   background: radial-gradient(
     ellipse at center,
     transparent 55%,
@@ -82,6 +220,37 @@ body {
   );
 }
 
+/* Victory message. */
+#ending {
+  padding: 16px;
+  background: #302819;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+}
+
+#ending h2 {
+  margin: 0 0 8px;
+  color: var(--gold-light);
+}
+
+#ending p {
+  margin: 0;
+  line-height: 1.5;
+}
+
 #ending[hidden] {
   display: none;
+}
+
+/* Smaller screen layout. */
+@media (max-width: 768px) {
+  #app {
+    padding: 12px;
+    gap: 16px;
+  }
+
+  #hud {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
 }

@@ -3,32 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>D3 project</title>
+    <title>Dragon's Golden Hoard</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/game/style.css" />
   </head>
   <body>
     <main id="app">
       <div id="grid"></div>
+
       <aside id="hud">
-        <p id="goal">
-          Goal: Gather gold, make a coin purse and a fireball scroll. Then use those items to raid
-          the fortifications for royal gold, and create the ultimate, gold-coin blanket.
-        </p>
+        <header class="game-header">
+          <h1>Dragon's Golden Hoard</h1>
+          <p class="subtitle">Gather. Craft. Conquer.</p>
+        </header>
+
+        <section class="hud-section">
+          <h2>Quest Objective</h2>
+          <p id="goal">
+            Gather gold, make a coin purse and a fireball scroll. Then use
+            those items to raid the fortifications for royal gold, and
+            create the ultimate gold-coin blanket.
+          </p>
+        </section>
+
         <section id="ending" hidden>
           <h2>Sweet dreams!</h2>
-          <p>The blanket is finished, and you can finally rest on your mountain of gold.</p>
+          <p>
+            The blanket is finished, and you can finally rest on your
+            mountain of gold.
+          </p>
         </section>
-        <ul id="recipes"></ul>
-        <ul id="inventory"></ul>
-        <dl>
-          <dt>Position</dt>
-          <dd id="position"></dd>
-          <dt>Terrain</dt>
-          <dd id="terrain"></dd>
-        </dl>
-        <p id="live" aria-live="polite"></p>
-        <button id="mute" type="button" aria-pressed="false">Sound: on</button>
+
+        <section class="hud-section">
+          <h2>Crafting</h2>
+          <ul id="recipes"></ul>
+        </section>
+
+        <section class="hud-section">
+          <h2>Inventory</h2>
+          <ul id="inventory"></ul>
+        </section>
+
+        <section class="hud-section">
+          <h2>Player Status</h2>
+          <dl>
+            <dt>Position</dt>
+            <dd id="position"></dd>
+            <dt>Terrain</dt>
+            <dd id="terrain"></dd>
+          </dl>
+        </section>
+
+        <section class="hud-section">
+          <h2>Activity</h2>
+          <p id="live" aria-live="polite"></p>
+        </section>
+
+        <button id="mute" type="button" aria-pressed="false">
+          Sound: on
+        </button>
       </aside>
     </main>
     <script type="module" src="/game/main.ts"></script>
