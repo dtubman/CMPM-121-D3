@@ -78,6 +78,27 @@
           </p>
         </section>
 
+        <section class="hud-section">
+          <div class="quest-heading">
+            <h2>Quest Progress</h2>
+            <span id="quest-count">0/4</span>
+          </div>
+
+          <progress
+            id="quest-progress"
+            value="0"
+            max="4"
+            aria-label="Quest progress"
+          ></progress>
+
+          <ul id="quest-list">
+            <li id="quest-purse">Craft a coin purse</li>
+            <li id="quest-scroll">Craft a fireball scroll</li>
+            <li id="quest-gold">Collect 3 royal gold</li>
+            <li id="quest-blanket">Craft the gold-coin blanket</li>
+          </ul>
+        </section>
+
         <section id="ending" hidden>
           <h2>Sweet dreams!</h2>
           <p>
