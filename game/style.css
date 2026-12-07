@@ -438,3 +438,84 @@ button:focus-visible {
 #recipes button[data-status="owned"]:hover {
   background: #30353e;
 }
+
+/* Quest progression tracker. */
+.quest-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.quest-heading h2 {
+  margin: 0;
+}
+
+#quest-count {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#quest-progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  appearance: none;
+  overflow: hidden;
+  border: none;
+  border-radius: 10px;
+  background: #363a42;
+}
+
+#quest-progress::-webkit-progress-bar {
+  background: #363a42;
+  border-radius: 10px;
+}
+
+#quest-progress::-webkit-progress-value {
+  background: var(--gold);
+  border-radius: 10px;
+  transition: width 250ms ease;
+}
+
+#quest-progress::-moz-progress-bar {
+  background: var(--gold);
+  border-radius: 10px;
+}
+
+#quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+#quest-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#quest-list li::before {
+  content: "○";
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+#quest-list li.completed {
+  color: #86efac;
+  text-decoration: line-through;
+}
+
+#quest-list li.completed::before {
+  content: "✓";
+  color: #4ade80;
+  font-weight: 700;
+}
