@@ -386,3 +386,55 @@ button:focus-visible {
     flex-basis: 100%;
   }
 }
+
+/* Crafting availability indicators. */
+#recipes button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+}
+
+.recipe-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recipe-status {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Recipe is ready to craft. */
+#recipes button[data-status="ready"] {
+  background: #172b20;
+  color: #86efac;
+  border-color: #4ade80;
+}
+
+#recipes button[data-status="ready"]:hover {
+  background: #234532;
+}
+
+/* Recipe requires additional materials. */
+#recipes button[data-status="missing"] {
+  background: #29251c;
+  color: #ffe39a;
+  border-color: #6e582c;
+}
+
+#recipes button[data-status="missing"]:hover {
+  background: #40351e;
+  border-color: var(--gold);
+}
+
+/* Recipe has already been crafted or is owned. */
+#recipes button[data-status="owned"] {
+  background: #242830;
+  color: #a5a5a5;
+  border-color: #4b505a;
+}
+
+#recipes button[data-status="owned"]:hover {
+  background: #30353e;
+}
