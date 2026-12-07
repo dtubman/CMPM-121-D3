@@ -9,7 +9,59 @@
   </head>
   <body>
     <main id="app">
-      <div id="grid"></div>
+      <div id="world-panel">
+        <div id="grid"></div>
+
+        <section class="hud-section world-guide">
+          <h2>Terrain Legend</h2>
+
+          <ul class="terrain-legend">
+            <li>
+              <span class="terrain-color field"></span>
+              Field
+            </li>
+            <li>
+              <span class="terrain-color mine"></span>
+              Gold Mine
+            </li>
+            <li>
+              <span class="terrain-color lake"></span>
+              Lake
+            </li>
+            <li>
+              <span class="terrain-color mountaintop"></span>
+              Mountaintop
+            </li>
+            <li>
+              <span class="terrain-color fortification"></span>
+              Fortification
+            </li>
+          </ul>
+
+          <p class="legend-note">
+            Mines provide gold. Fortifications provide royal gold
+            and require a fireball scroll to enter.
+          </p>
+        </section>
+
+        <section class="hud-section world-guide">
+          <h2>How to Play</h2>
+
+          <div class="keyboard-controls">
+            <kbd>↑</kbd>
+            <kbd>↓</kbd>
+            <kbd>←</kbd>
+            <kbd>→</kbd>
+            <span>Move your dragon</span>
+          </div>
+
+          <p class="legend-note">
+            Hold an arrow key to continue moving.
+            Explore mines to collect gold and use the crafting
+            buttons to create items.
+          </p>
+        </section>
+      </div>
 
       <aside id="hud">
         <header class="game-header">

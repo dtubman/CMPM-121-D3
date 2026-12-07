@@ -30,6 +30,14 @@ body {
   padding: 24px;
 }
 
+/* World panel containing the map and player guide. */
+#world-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 #grid canvas {
   display: block;
   border-radius: 8px;
@@ -89,6 +97,90 @@ body {
 #goal {
   margin: 0;
   line-height: 1.6;
+  color: var(--text);
+}
+
+/* Terrain legend. */
+.world-guide {
+  padding: 16px;
+}
+
+.terrain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.terrain-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terrain-color {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 4px;
+}
+
+.terrain-color.field {
+  background: #599642;
+}
+
+.terrain-color.mine {
+  background: #d4a21d;
+}
+
+.terrain-color.lake {
+  background: #386d9b;
+}
+
+.terrain-color.mountaintop {
+  background: #808087;
+}
+
+.terrain-color.fortification {
+  background: #50413c;
+}
+
+.legend-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Keyboard controls guide. */
+.keyboard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 4px 8px;
+  background: #292d35;
+  color: var(--gold-light);
+  border: 1px solid #4b505a;
+  border-bottom: 3px solid #4b505a;
+  border-radius: 5px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.keyboard-controls span {
+  margin-left: 4px;
   color: var(--text);
 }
 
@@ -247,6 +339,10 @@ button:focus-visible {
   #app {
     padding: 12px;
     gap: 16px;
+  }
+
+  #world-panel {
+    max-width: 100%;
   }
 
   #hud {
