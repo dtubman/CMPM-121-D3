@@ -74,3 +74,61 @@ Deno.test("an upgrade used as an input is not spent", () => {
   apply(state, { type: "craft", recipe: CAPSTONE });
   assertEquals(state.inventory["coin purse"], 1);
 });
+
+// Additional regression tests for crafting edge cases.
+
+Deno.test("a partial recipe reports only the missing amount", () => {
+  const state = newGame(7);
+  state.inventory = { gold: 3 };
+
+  const before = JSON.parse(JSON.stringify(state));
+
+  const events = apply(state, {
+    type: "craft",
+    recipe: "coin purse",
+  });
+
+  assertEquals(events, [{
+    type: "cannotCraft",
+    recipe: "coin purse",
+    missing: { gold: 2 },
+  }]);
+
+  assertEquals(state, before);
+});
+
+Deno.test("crafting preserves unrelated inventory items", () => {
+  const state = newGame(7);
+  state.inventory = {
+    gold: 5,
+    "royal gold": 2,
+  };
+
+  const events = apply(state, {
+    type: "craft",
+    recipe: "coin purse",
+  });
+
+  assertEquals(events[0].type, "crafted");
+  assertEquals(state.inventory["royal gold"], 2);
+  assertEquals(state.inventory["coin purse"], 1);
+  assertEquals(state.inventory.gold ?? 0, 0);
+});
+
+Deno.test("crafting a fireball scroll preserves the coin purse", () => {
+  const state = newGame(7);
+  state.inventory = {
+    gold: 10,
+    "coin purse": 1,
+  };
+
+  const events = apply(state, {
+    type: "craft",
+    recipe: "fireball scroll",
+  });
+
+  assertEquals(events[0].type, "crafted");
+  assertEquals(state.inventory.gold, 2);
+  assertEquals(state.inventory["coin purse"], 1);
+  assertEquals(state.inventory["fireball scroll"], 1);
+});
