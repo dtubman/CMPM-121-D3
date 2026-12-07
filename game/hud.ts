@@ -79,8 +79,24 @@ export class Hud {
   }
 
   private showInventory(inventory: Items) {
-    element("inventory").replaceChildren(
-      ...Object.entries(inventory).map(([name, amount]) => {
+    // Display only items the player currently owns.
+    const entries = Object.entries(inventory)
+      .filter(([, amount]) => amount > 0)
+      .sort(([a], [b]) => a.localeCompare(b));
+
+    const inventoryList = element("inventory");
+
+    // Provide feedback when the inventory is empty.
+    if (entries.length === 0) {
+      const emptyMessage = document.createElement("li");
+      emptyMessage.textContent = "Inventory is empty";
+      inventoryList.replaceChildren(emptyMessage);
+      return;
+    }
+
+    // Display items in alphabetical order.
+    inventoryList.replaceChildren(
+      ...entries.map(([name, amount]) => {
         const item = document.createElement("li");
         item.textContent = `${name}: ${amount}`;
         return item;
